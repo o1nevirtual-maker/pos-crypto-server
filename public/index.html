@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS Security & Auth Dashboard</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; margin: 0; }
+        .container { max-width: 500px; margin: 0 auto; background: #1e293b; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        h2 { text-align: center; color: #38bdf8; margin-top: 0; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; color: #94a3b8; }
+        select, input { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; box-sizing: border-box; }
+        button { width: 100%; padding: 14px; background: #0284c7; border: none; color: white; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 16px; transition: 0.2s; }
+        button:hover { background: #0369a1; }
+        
+        /* New Animated Custom Success Screen Container */
+        .success-screen { display: none; margin-top: 20px; padding: 20px; background: #064e3b; border: 2px solid #10b981; border-radius: 8px; text-align: center; }
+        .success-icon { font-size: 40px; color: #34d399; margin-bottom: 10px; }
+        .receipt-line { display: flex; justify-content: space-between; margin: 8px 0; font-size: 14px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 4px; }
+        
+        .warn { color: #f43f5e; background: rgba(244, 63, 94, 0.1); border: 1px solid #f43f5e; padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 15px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>POS Transaction Router</h2>
+    <div class="warn">CRITICAL AUTH PROTOCOL MONITOR ACTIVE</div>
+    
+    <div class="form-group">
+        <label>Select Entry/Settlement Specification</label>
+        <select id="protocolSelect">
+            <option value="101.1">Protocol 101.1 (Online MKI / 6-Digit Mode)</option>
+            <option value="201.3">Protocol 201.3 (Offline Store & Forward / 6-Digit)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Authorization Code (6-Digit Code)</label>
+        <input type="text" id="authCodeInput" maxlength="6" value="994821">
+    </div>
+
+    <div class="form-group">
+        <label>Amount (Target Settlement Fixed Fiat)</label>
+        <input type="text" id="amountInput" value="10.00" readonly>
+    </div>
+
+    <button onclick="processAuthorization()">Execute Protocol Route</button>
+
+    <!-- The Live Success Screen Element -->
+    <div id="successBox" class="success-screen">
+        <div class="success-icon">✓</div>
+        <h3 style="margin: 0 0 15px 0; color: #34d399;">AUTHORIZATION SUCCESS</h3>
+        
+        <div class="receipt-line"><span>Route Assigned:</span> <b id="recRoute"></b></div>
+        <div class="receipt-line"><span>Auth Token Code:</span> <b id="recCode"></b></div>
+        <div class="receipt-line"><span>Settlement Asset:</span> <span>10.00 USDT</span></div>
+        <div class="receipt-line"><span>Network Path:</span> <span>Tron (TRC-20)</span></div>
+        <div class="receipt-line"><span>Transaction State:</span> <span style="color: #34d399; font-weight: bold;">DIRECT_SETTLED</span></div>
+        
+        <p id="deepLinkStr" style="font-family: monospace; font-size: 11px; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 4px; margin-top: 15px; color: #a7f3d0; word-break: break-all;"></p>
+    </div>
+</div>
+
+<script>
+    async function processAuthorization() {
+        const protocol = document.getElementById('protocolSelect').value;
+        const amount = document.getElementById('amountInput').value;
+        const authCode = document.getElementById('authCodeInput').value;
+
+        if(authCode.length !== 6 || isNaN(authCode)) {
+            alert('Please supply exactly a 6-digit numeric input sequence.');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/pos/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ protocol: protocol, amount: amount, auth_code: authCode })
+            });
+            const data = await response.json();
+
+            if(data.success) {
+                // Populate and display the visual success screen instantly
+                document.getElementById('successBox').style.display = 'block';
+                document.getElementById('recRoute').innerText = `Protocol ${protocol}`;
+                document.getElementById('recCode').innerText = authCode;
+                document.getElementById('deepLinkStr').innerText = data.tokenpocket_deep_link;
+            }
+        } catch (error) {
+            alert('Error connecting to Termux server node.');
+        }
+    }
+</script>
+</body>
+</html>
