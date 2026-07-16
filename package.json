@@ -19,4 +19,8 @@
     "express": "^5.2.1",
     "tronweb": "^6.4.0"
   }
+"engines": {
+  "node": "20.x"
+}
+
 }
