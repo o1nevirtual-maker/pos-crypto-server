@@ -15,6 +15,8 @@ const tronWeb = new TronWeb({
 
 // Official Contract Address for TRC-20 USDT
 const TRC20_USDT_CONTRACT_ADDRESS = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+const tronAddress = process.env.TRON_RECEIVER_ADDRESS;
+
 // --- SIMULATED BLOCKCHAIN TRANSACTION PIPELINE FOR LOCAL TESTING ---
 console.log(`[TRON DISBURSEMENT] Simulating transfer of ${calculativeUsdt.toFixed(4)} USDT to ${targetWalletAddress}`);
 
